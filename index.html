@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LANDYACHTZ — Longboard Dancing & Tricks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141414;
+    --paper:#f4f1ec;
+    --pink:#e79ff0;
+    --violet:#a86be0;
+    --peach:#ffb27a;
+    --lilac:#c9a9ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Space Grotesk',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    overflow-x:hidden;
+    line-height:1.5;
+  }
+  .serif{font-family:'Playfair Display',serif}
+  ::selection{background:var(--violet);color:#fff}
+
+  /* ---------- animated gradient blobs ---------- */
+  .blobs{position:fixed;inset:0;z-index:0;filter:blur(60px);opacity:.9}
+  .blob{position:absolute;border-radius:50%;mix-blend-mode:multiply;will-change:transform}
+  .b1{width:52vw;height:52vw;background:radial-gradient(circle at 30% 30%,var(--pink),transparent 70%);top:-10%;left:-5%;animation:float1 22s ease-in-out infinite}
+  .b2{width:46vw;height:46vw;background:radial-gradient(circle at 40% 40%,var(--peach),transparent 70%);top:5%;right:-8%;animation:float2 26s ease-in-out infinite}
+  .b3{width:44vw;height:44vw;background:radial-gradient(circle at 50% 50%,var(--violet),transparent 68%);bottom:-12%;left:20%;animation:float3 30s ease-in-out infinite}
+  .b4{width:38vw;height:38vw;background:radial-gradient(circle at 50% 50%,var(--lilac),transparent 70%);top:35%;left:35%;animation:float1 34s ease-in-out infinite reverse}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.15)}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7vw,9vh) scale(1.1)}}
+  @keyframes float3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(5vw,-8vh) scale(1.2)}}
+
+  .noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .wrap{position:relative;z-index:2}
+
+  /* ---------- nav ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+    padding:22px 5vw;mix-blend-mode:difference;color:#fff}
+  nav .logo{font-weight:700;letter-spacing:.28em;font-size:.85rem}
+  nav .links{display:flex;gap:28px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+  nav a{color:inherit;text-decoration:none;opacity:.85;transition:opacity .3s}
+  nav a:hover{opacity:1}
+  @media(max-width:720px){nav .links{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw;position:relative}
+  .hero .kicker{font-size:.8rem;letter-spacing:.4em;text-transform:uppercase;margin-bottom:2.4rem;opacity:.7}
+  .hero h1{font-size:clamp(2.8rem,9vw,8.5rem);line-height:.98;font-weight:500;font-style:italic}
+  .hero h1 .light{color:rgba(20,20,20,.28)}
+  .hero .sub{margin-top:2.6rem;max-width:520px;font-size:1.05rem;opacity:.7}
+  .scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;opacity:.6;animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
+
+  /* ---------- generic section ---------- */
+  section{padding:14vh 5vw}
+  .sec-head{max-width:900px;margin-bottom:6vh}
+  .sec-head .idx{font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;opacity:.55;margin-bottom:1.2rem;display:block}
+  .sec-head h2{font-size:clamp(2rem,5.5vw,4.4rem);line-height:1.02;font-weight:500}
+  .sec-head p{margin-top:1.6rem;max-width:560px;font-size:1.05rem;opacity:.72}
+
+  /* intro / brand */
+  .brand{max-width:900px;margin:0 auto;text-align:center}
+  .brand .big{font-size:clamp(1.6rem,4.2vw,3rem);line-height:1.25;font-weight:400}
+  .brand .big em{font-style:italic}
+
+  /* cards grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+  .card{position:relative;padding:34px 30px 38px;border-radius:22px;background:rgba(255,255,255,.42);
+    backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6);overflow:hidden;
+    transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+  .card:hover{transform:translateY(-8px);box-shadow:0 26px 50px -22px rgba(120,60,160,.4)}
+  .card .num{font-family:'Playfair Display',serif;font-style:italic;font-size:2.6rem;opacity:.3}
+  .card h3{font-size:1.5rem;margin:.5rem 0 .2rem;font-weight:500}
+  .card .en{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-bottom:1rem}
+  .card p{font-size:.96rem;opacity:.78}
+  .card .lvl{display:inline-block;margin-top:1.3rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:5px 12px;border-radius:100px;background:rgba(168,107,224,.14);color:var(--violet)}
+
+  /* board lineup */
+  .boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+  .board{border-radius:22px;overflow:hidden;background:rgba(255,255,255,.46);
+    border:1px solid rgba(255,255,255,.65);transition:transform .5s,box-shadow .5s;display:flex;flex-direction:column}
+  .board:hover{transform:translateY(-8px);box-shadow:0 26px 50px -22px rgba(120,60,160,.4)}
+  .board .vis{height:320px;display:flex;align-items:center;justify-content:center;padding:24px 0;
+    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+  .board .vis svg{height:100%;width:auto;filter:drop-shadow(0 20px 34px rgba(90,50,130,.28));transition:transform .6s}
+  .board:hover .vis svg{transform:translateY(-4px) rotate(-2deg)}
+  .board .meta{padding:22px 24px 28px;border-top:1px solid rgba(255,255,255,.5)}
+  .board .meta .tag{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+  .board .meta h3{font-size:1.3rem;margin:.35rem 0 .1rem;font-weight:500}
+  .board .meta .kr{font-size:.86rem;opacity:.6;margin-bottom:.7rem}
+  .board .meta p{font-size:.9rem;opacity:.75}
+  .board .meta .spec{margin-top:1rem;font-size:.78rem;opacity:.6;letter-spacing:.03em}
+  .board .price{margin-top:1.1rem;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .board .price .was{font-size:.82rem;opacity:.45;text-decoration:line-through}
+  .board .price .now{font-size:1.1rem;font-weight:700}
+  .board .price .sale{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:#fff;background:#e0483d;padding:3px 8px;border-radius:6px}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(38px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* footer */
+  footer{padding:16vh 5vw 8vh;text-align:center}
+  footer h2{font-size:clamp(2.4rem,7vw,6rem);font-style:italic;font-weight:500;line-height:1}
+  footer .cta{display:inline-block;margin-top:3rem;padding:16px 40px;border-radius:100px;background:var(--ink);color:var(--paper);
+    text-decoration:none;font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;transition:transform .4s}
+  footer .cta:hover{transform:scale(1.05)}
+  footer .fine{margin-top:5rem;font-size:.72rem;letter-spacing:.14em;opacity:.5;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="blobs">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="blob b3"></div><div class="blob b4"></div>
+</div>
+<div class="noise"></div>
+
+<nav>
+  <div class="logo">LANDYACHTZ</div>
+  <div class="links">
+    <a href="#dancing">Dancing</a>
+    <a href="#tricks">Tricks</a>
+    <a href="#boards">Boards</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="kicker">Longboard Dancing &amp; Freestyle</div>
+    <h1 class="serif">Hello, rider.<br><span class="light">Let's</span> flow<br>down the board.</h1>
+    <p class="sub">보드 위에서 걷고, 돌고, 날아오르는 순간. 랜드야츠와 함께하는 롱보드 댄싱 &amp; 트릭의 세계로 스크롤해 내려가 보세요.</p>
+    <div class="scroll-hint">Scroll ↓</div>
+  </header>
+
+  <!-- BRAND INTRO -->
+  <section class="reveal">
+    <div class="brand">
+      <span class="sec-head idx" style="display:block;margin-bottom:2rem">— Since 1997 · Vancouver, Canada</span>
+      <p class="big serif">우리는 보드를 <em>타는 방법</em>이 아니라,<br>보드 위에서 <em>움직이는 방법</em>을 이야기합니다.<br>Dancing is walking. Freestyle is flying.</p>
+    </div>
+  </section>
+
+  <!-- DANCING -->
+  <section id="dancing" class="reveal">
+    <div class="sec-head">
+      <span class="idx">01 — Dancing</span>
+      <h2 class="serif">댄싱 기술<br>Board Dancing</h2>
+      <p>넓고 긴 댄싱 데크 위를 걸으며 흐르듯 이어가는 스텝. 리듬과 균형이 만나는 롱보드의 발레입니다.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="num serif">01</div>
+        <h3>크로스 스텝</h3>
+        <div class="en">Cross-Step</div>
+        <p>앞발과 뒷발을 교차하며 노즈에서 테일로 걸어 나가는 댄싱의 가장 기본 동작. 모든 흐름의 시작점입니다.</p>
+        <span class="lvl">Beginner</span>
+      </div>
+      <div class="card">
+        <div class="num serif">02</div>
+        <h3>피터팬</h3>
+        <div class="en">Peter Pan</div>
+        <p>크로스 스텝 상태에서 몸을 살짝 띄우듯 방향을 바꾸는 스텝. 이름처럼 가볍고 우아하게.</p>
+        <span class="lvl">Intermediate</span>
+      </div>
+      <div class="card">
+        <div class="num serif">03</div>
+        <h3>촙 스텝</h3>
+        <div class="en">Chop / Ghost Ride</div>
+        <p>보드를 발로 툭 차 회전시키거나 잠시 보드에서 내려 함께 흐르는 표현적 동작. 리듬감이 핵심.</p>
+        <span class="lvl">Advanced</span>
+      </div>
+      <div class="card">
+        <div class="num serif">04</div>
+        <h3>피루엣 / 스핀</h3>
+        <div class="en">Pirouette · 180 Spin</div>
+        <p>주행 중 몸 전체를 회전시키는 턴. 시선과 어깨의 리드가 부드러운 스핀을 만듭니다.</p>
+        <span class="lvl">Advanced</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRICKS -->
+  <section id="tricks" class="reveal">
+    <div class="sec-head">
+      <span class="idx">02 — Freestyle</span>
+      <h2 class="serif">트릭 종류<br>Freestyle Tricks</h2>
+      <p>보드를 튕기고, 뒤집고, 미끄러뜨리는 프리스타일. 짧은 데크와 킥테일이 만드는 폭발적인 순간들.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="num serif">01</div>
+        <h3>킥플립</h3>
+        <div class="en">Kickflip</div>
+        <p>보드를 발로 차올려 한 바퀴 회전시킨 뒤 다시 착지하는 대표적인 플립 트릭.</p>
+        <span class="lvl">Intermediate</span>
+      </div>
+      <div class="card">
+        <div class="num serif">02</div>
+        <h3>샤빗</h3>
+        <div class="en">Shove-it</div>
+        <p>보드를 수평으로 180° 회전시키는 트릭. 발을 떼지 않고도 방향 전환이 가능합니다.</p>
+        <span class="lvl">Beginner</span>
+      </div>
+      <div class="card">
+        <div class="num serif">03</div>
+        <h3>보드슬라이드</h3>
+        <div class="en">Boardslide</div>
+        <p>레일이나 커브에 보드 중앙을 걸치고 미끄러지는 그라인드 계열 스트리트 트릭.</p>
+        <span class="lvl">Advanced</span>
+      </div>
+      <div class="card">
+        <div class="num serif">04</div>
+        <h3>매뉴얼</h3>
+        <div class="en">Manual</div>
+        <p>앞바퀴 또는 뒷바퀴만 들고 균형을 유지하며 주행하는 밸런스 트릭. 프리스타일의 기본기.</p>
+        <span class="lvl">Beginner</span>
+      </div>
+      <div class="card">
+        <div class="num serif">05</div>
+        <h3>노 컴플라이</h3>
+        <div class="en">No Comply</div>
+        <p>한 발을 지면에 딛고 보드를 튕겨 올려 다시 올라타는 유연한 트랜지션 트릭.</p>
+        <span class="lvl">Intermediate</span>
+      </div>
+      <div class="card">
+        <div class="num serif">06</div>
+        <h3>올리</h3>
+        <div class="en">Ollie</div>
+        <p>킥테일을 눌러 보드와 함께 점프하는 모든 트릭의 뿌리. 여기서부터 시작합니다.</p>
+        <span class="lvl">Beginner</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARDS -->
+  <section id="boards" class="reveal">
+    <div class="sec-head">
+      <span class="idx">03 — Lineup</span>
+      <h2 class="serif">보드 라인업<br>Board Lineup</h2>
+      <p>Dipper와 The Ripper — 랜드야츠의 아이코닉한 크루저 시리즈. 워터컬러와 포스트카드, 두 가지 아트웍으로 만나보세요. <em style="opacity:.8">현재 전 모델 50% SALE.</em></p>
+    </div>
+    <div class="boards">
+
+      <!-- 1. Dipper Watercolor 36" -->
+      <div class="board">
+        <div class="vis">
+          <svg viewBox="0 0 144 384" xmlns="http://www.w3.org/2000/svg" aria-label="Dipper Watercolor 36 inch longboard">
+            <defs>
+              <linearGradient id="dw" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#cdae83"/><stop offset=".2" stop-color="#d8c6a0"/>
+                <stop offset=".42" stop-color="#a9d6e6"/><stop offset=".68" stop-color="#4c9fd6"/>
+                <stop offset="1" stop-color="#22c3bd"/>
+              </linearGradient>
+              <clipPath id="dwc"><rect x="46" y="22" width="52" height="340" rx="26"/></clipPath>
+            </defs>
+            <!-- trucks -->
+            <g fill="#2a2a2a"><rect x="40" y="61" width="64" height="6" rx="3"/><rect x="40" y="317" width="64" height="6" rx="3"/></g>
+            <g fill="#f2a638"><circle cx="40" cy="64" r="8"/><circle cx="104" cy="64" r="8"/><circle cx="40" cy="320" r="8"/><circle cx="104" cy="320" r="8"/></g>
+            <!-- deck -->
+            <rect x="46" y="22" width="52" height="340" rx="26" fill="url(#dw)"/>
+            <g clip-path="url(#dwc)">
+              <polygon points="72,196 40,300 104,300" fill="#2f74b4" opacity=".55"/>
+              <polygon points="72,232 30,318 114,318" fill="#255e97" opacity=".5"/>
+              <polygon points="72,168 50,300 94,300" fill="#7ec3e2" opacity=".45"/>
+            </g>
+            <rect x="46" y="22" width="52" height="340" rx="26" fill="none" stroke="rgba(0,0,0,.12)"/>
+            <path d="M64 250 L80 250 L72 264 Z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".85"/>
+          </svg>
+        </div>
+        <div class="meta">
+          <div class="tag">Landyachtz · Kicktail Cruiser</div>
+          <h3>Dipper Watercolor 36"</h3>
+          <div class="kr">디퍼 워터컬러 36"</div>
+          <p>수채화처럼 번지는 마운틴 그래픽. 크루징과 가벼운 댄싱을 모두 소화하는 킥테일 크루저.</p>
+          <div class="spec">36" · Kicktail · Cruise / Dance</div>
+          <div class="price"><span class="was">300,000원</span><span class="now">150,000원</span><span class="sale">SALE 50%</span></div>
+        </div>
+      </div>
+
+      <!-- 2. Dipper Postcard 36" -->
+      <div class="board">
+        <div class="vis">
+          <svg viewBox="0 0 144 384" xmlns="http://www.w3.org/2000/svg" aria-label="Dipper Postcard 36 inch longboard">
+            <defs><clipPath id="dpc"><rect x="46" y="22" width="52" height="340" rx="26"/></clipPath></defs>
+            <g fill="#2a2a2a"><rect x="40" y="61" width="64" height="6" rx="3"/><rect x="40" y="317" width="64" height="6" rx="3"/></g>
+            <g fill="#f2a638"><circle cx="40" cy="64" r="8"/><circle cx="104" cy="64" r="8"/><circle cx="40" cy="320" r="8"/><circle cx="104" cy="320" r="8"/></g>
+            <rect x="46" y="22" width="52" height="340" rx="26" fill="#f2ede1"/>
+            <g clip-path="url(#dpc)" stroke="#12b3ac" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <!-- palm 1 -->
+              <path d="M66 300 C64 250 63 210 66 168"/>
+              <path d="M66 168 C54 158 44 158 36 166"/>
+              <path d="M66 168 C56 154 48 148 40 148"/>
+              <path d="M66 168 C66 152 70 140 78 132"/>
+              <path d="M66 168 C78 158 88 158 96 166"/>
+              <path d="M66 168 C76 152 84 146 92 146"/>
+              <!-- palm 2 (smaller) -->
+              <path d="M84 300 C86 262 87 232 84 202"/>
+              <path d="M84 202 C76 194 68 194 62 200"/>
+              <path d="M84 202 C84 190 88 182 94 176"/>
+              <path d="M84 202 C92 194 100 194 104 200"/>
+              <!-- waves -->
+              <path d="M50 322 q10 -8 20 0 t20 0" opacity=".8"/>
+              <path d="M52 334 q9 -7 18 0 t18 0" opacity=".6"/>
+            </g>
+            <rect x="46" y="22" width="52" height="340" rx="26" fill="none" stroke="rgba(0,0,0,.12)"/>
+          </svg>
+        </div>
+        <div class="meta">
+          <div class="tag">Landyachtz · Kicktail Cruiser</div>
+          <h3>Dipper Postcard 36"</h3>
+          <div class="kr">디퍼 포스트카드 36"</div>
+          <p>팜트리와 파도가 그려진 엽서 감성 그래픽. 도심 크루징에 어울리는 시그니처 디퍼.</p>
+          <div class="spec">36" · Kicktail · Cruise / Dance</div>
+          <div class="price"><span class="was">285,000원</span><span class="now">142,500원</span><span class="sale">SALE 50%</span></div>
+        </div>
+      </div>
+
+      <!-- 3. The Ripper Watercolor 36.9" -->
+      <div class="board">
+        <div class="vis">
+          <svg viewBox="0 0 144 384" xmlns="http://www.w3.org/2000/svg" aria-label="The Ripper Watercolor longboard">
+            <defs>
+              <linearGradient id="rw" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#cdae83"/><stop offset=".26" stop-color="#e6b98f"/>
+                <stop offset=".54" stop-color="#e17f5f"/><stop offset=".8" stop-color="#d0505f"/>
+                <stop offset="1" stop-color="#b23a63"/>
+              </linearGradient>
+              <clipPath id="rwc"><path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z"/></clipPath>
+            </defs>
+            <g fill="#2a2a2a"><rect x="40" y="61" width="64" height="6" rx="3"/><rect x="40" y="317" width="64" height="6" rx="3"/></g>
+            <g fill="#f2a638"><circle cx="40" cy="64" r="8"/><circle cx="104" cy="64" r="8"/><circle cx="40" cy="320" r="8"/><circle cx="104" cy="320" r="8"/></g>
+            <path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z" fill="url(#rw)"/>
+            <g clip-path="url(#rwc)">
+              <polygon points="72,196 40,300 104,300" fill="#9c3350" opacity=".5"/>
+              <polygon points="72,232 30,318 114,318" fill="#7d2846" opacity=".5"/>
+              <polygon points="72,168 50,300 94,300" fill="#efb08c" opacity=".45"/>
+            </g>
+            <path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z" fill="none" stroke="rgba(0,0,0,.12)"/>
+            <path d="M64 250 L80 250 L72 264 Z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".85"/>
+          </svg>
+        </div>
+        <div class="meta">
+          <div class="tag">Landyachtz · Pintail Cruiser</div>
+          <h3>The Ripper Watercolor 36.9"</h3>
+          <div class="kr">더 리퍼 워터컬러 36.9"</div>
+          <p>노을빛 그러데이션의 핀테일. 길게 뻗은 셰이프로 안정적인 크루징 라이딩을 선사합니다.</p>
+          <div class="spec">36.9" · Pintail · Cruise / Carve</div>
+          <div class="price"><span class="was">300,000원</span><span class="now">150,000원</span><span class="sale">SALE 50%</span></div>
+        </div>
+      </div>
+
+      <!-- 4. The Ripper Postcard 36.9" -->
+      <div class="board">
+        <div class="vis">
+          <svg viewBox="0 0 144 384" xmlns="http://www.w3.org/2000/svg" aria-label="The Ripper Postcard longboard">
+            <defs><clipPath id="rpc"><path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z"/></clipPath></defs>
+            <g fill="#2a2a2a"><rect x="40" y="61" width="64" height="6" rx="3"/><rect x="40" y="317" width="64" height="6" rx="3"/></g>
+            <g fill="#f2a638"><circle cx="40" cy="64" r="8"/><circle cx="104" cy="64" r="8"/><circle cx="40" cy="320" r="8"/><circle cx="104" cy="320" r="8"/></g>
+            <path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z" fill="#f2ede1"/>
+            <g clip-path="url(#rpc)" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <g stroke="#b8992a">
+                <path d="M66 300 C64 250 63 210 66 168"/>
+                <path d="M66 168 C54 158 44 158 36 166"/>
+                <path d="M66 168 C56 154 48 148 40 148"/>
+                <path d="M66 168 C66 152 70 140 78 132"/>
+                <path d="M66 168 C78 158 88 158 96 166"/>
+                <path d="M66 168 C76 152 84 146 92 146"/>
+              </g>
+              <g stroke="#6f7d2d">
+                <path d="M84 300 C86 262 87 232 84 202"/>
+                <path d="M84 202 C76 194 68 194 62 200"/>
+                <path d="M84 202 C84 190 88 182 94 176"/>
+                <path d="M84 202 C92 194 100 194 104 200"/>
+              </g>
+              <g stroke="#b8992a" opacity=".8">
+                <path d="M50 322 q10 -8 20 0 t20 0"/>
+                <path d="M52 334 q9 -7 18 0 t18 0"/>
+              </g>
+            </g>
+            <path d="M72 18 C86 18 96 40 96 120 L96 300 C96 340 86 360 72 366 C58 360 48 340 48 300 L48 120 C48 40 58 18 72 18 Z" fill="none" stroke="rgba(0,0,0,.12)"/>
+          </svg>
+        </div>
+        <div class="meta">
+          <div class="tag">Landyachtz · Pintail Cruiser</div>
+          <h3>The Ripper Postcard 36.9"</h3>
+          <div class="kr">더 리퍼 포스트카드 36.9"</div>
+          <p>따뜻한 톤의 팜트리 엽서 그래픽을 담은 핀테일. 감성적인 무드의 데일리 크루저.</p>
+          <div class="spec">36.9" · Pintail · Cruise / Carve</div>
+          <div class="price"><span class="was">285,000원</span><span class="now">142,500원</span><span class="sale">SALE 50%</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="reveal">
+    <h2 class="serif">Now, go dance.</h2>
+    <p style="margin-top:1.4rem;opacity:.7;max-width:420px;margin-left:auto;margin-right:auto">
+      보드를 챙기고, 가장 넓은 아스팔트로 나가세요. 흐름은 발밑에서 시작됩니다.</p>
+    <a class="cta" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+    <div class="fine">LANDYACHTZ · Longboard Dancing &amp; Tricks · Fan-made concept page</div>
+  </footer>
+
+</div>
+
+<script>
+  // scroll reveal
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // subtle parallax on blobs
+  window.addEventListener('scroll',()=>{
+    const y=window.scrollY;
+    document.querySelectorAll('.blob').forEach((b,i)=>{
+      b.style.marginTop=(y*(0.04+i*0.015))+'px';
+    });
+  },{passive:true});
+</script>
+</body>
+</html>
